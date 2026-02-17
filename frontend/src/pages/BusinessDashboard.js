@@ -218,14 +218,24 @@ export default function BusinessDashboard() {
   };
 
   const handleEditEvent = (event) => {
+    // Convert ISO date strings to YYYY-MM-DD format for date inputs
+    const formatDateForInput = (dateString) => {
+      if (!dateString) return '';
+      const date = new Date(dateString);
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    };
+
     setEditingEvent(event);
     setEventForm({
       event_name: event.event_name,
       event_description: event.event_description,
       coupon_value: event.coupon_value,
-      start_date: event.start_date,
-      end_date: event.end_date,
-      draw_date: event.draw_date,
+      start_date: formatDateForInput(event.start_date),
+      end_date: formatDateForInput(event.end_date),
+      draw_date: formatDateForInput(event.draw_date),
       prizes: event.prizes || []
     });
     setShowEditDialog(true);
