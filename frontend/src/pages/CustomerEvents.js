@@ -476,7 +476,12 @@ export default function CustomerEvents() {
                           <Clock className="w-4 h-4 mr-2" />
                           Pending Approval
                         </Button>
-                      ) : new Date(event.end_date) < new Date() ? (
+                      ) : (() => {
+                        // Add 1-day grace period: event expires 1 day AFTER end_date
+                        const eventEndDate = new Date(event.end_date);
+                        const gracePeriodDate = new Date(eventEndDate.getTime() + 24 * 60 * 60 * 1000);
+                        return gracePeriodDate < new Date();
+                      })() ? (
                         <Button
                           disabled
                           className="w-full"
