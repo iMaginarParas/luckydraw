@@ -1,0 +1,631 @@
+import { useState, useEffect } from 'react';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Badge } from '@/components/ui/badge';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Switch } from '@/components/ui/switch';
+import { Label } from '@/components/ui/label';
+import axios from 'axios';
+import { toast } from 'sonner';
+import { Users, Building, CheckCircle, XCircle, Eye, Calendar, Award } from 'lucide-react';
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
+
+export default function AdminDashboard() {
+  const [customers, setCustomers] = useState([]);
+  const [businesses, setBusinesses] = useState([]);
+  const [pendingEvents, setPendingEvents] = useState([]);
+  const [selectedCustomer, setSelectedCustomer] = useState(null);
+  const [selectedBusiness, setSelectedBusiness] = useState(null);
+  const [showCustomerDialog, setShowCustomerDialog] = useState(false);
+  const [showBusinessDialog, setShowBusinessDialog] = useState(false);
+
+  useEffect(() => {
+    fetchUsers();
+    fetchPendingEvents();
+  }, []);
+
+  const fetchUsers = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await axios.get(`${API}/admin/users`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setCustomers(response.data.customers);
+      setBusinesses(response.data.businesses);
+    } catch (error) {
+      toast.error('Failed to fetch users');
+    }
+  };
+
+  const handleApproveCustomer = async (userId) => {
+    try {
+      const token = localStorage.getItem('token');
+      await axios.post(`${API}/admin/approve/customer/${userId}`, {}, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      toast.success('Customer approved');
+      fetchUsers();
+    } catch (error) {
+      toast.error('Failed to approve customer');
+    }
+  };
+
+  const handleRejectCustomer = async (userId) => {
+    try {
+      const token = localStorage.getItem('token');
+      await axios.post(`${API}/admin/reject/customer/${userId}`, {}, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      toast.success('Customer rejected');
+      fetchUsers();
+    } catch (error) {
+      toast.error('Failed to reject customer');
+    }
+  };
+
+  const handleApproveBusiness = async (businessId) => {
+    try {
+      const token = localStorage.getItem('token');
+      await axios.post(`${API}/admin/approve/business/${businessId}`, {}, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      toast.success('Business approved');
+      fetchUsers();
+    } catch (error) {
+      toast.error('Failed to approve business');
+    }
+  };
+
+  const handleRejectBusiness = async (businessId) => {
+    try {
+      const token = localStorage.getItem('token');
+      await axios.post(`${API}/admin/reject/business/${businessId}`, {}, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      toast.success('Business rejected');
+      fetchUsers();
+    } catch (error) {
+      toast.error('Failed to reject business');
+    }
+  };
+
+  const fetchPendingEvents = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await axios.get(`${API}/admin/events/pending`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setPendingEvents(response.data);
+    } catch (error) {
+      console.error('Failed to fetch pending events:', error);
+    }
+  };
+
+  const handleApproveEvent = async (eventId) => {
+    try {
+      const token = localStorage.getItem('token');
+      await axios.post(`${API}/admin/approve/event/${eventId}`, {}, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      toast.success('Event approved');
+      fetchPendingEvents();
+    } catch (error) {
+      toast.error('Failed to approve event');
+    }
+  };
+
+  const handleRejectEvent = async (eventId) => {
+    try {
+      const token = localStorage.getItem('token');
+      await axios.post(`${API}/admin/reject/event/${eventId}`, {}, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      toast.success('Event rejected');
+      fetchPendingEvents();
+    } catch (error) {
+      toast.error('Failed to reject event');
+    }
+  };
+
+  const fetchSettings = async () => {
+    // Removed - settings are now per-business
+  };
+
+  const handleToggleBusinessEventApproval = async (businessId, enabled) => {
+    try {
+      const token = localStorage.getItem('token');
+      await axios.post(`${API}/admin/business/${businessId}/toggle-event-approval?enabled=${enabled}`, {}, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      toast.success(enabled ? 'Event approval enabled for this business' : 'Event approval disabled. Pending events auto-approved.');
+      fetchUsers();
+      fetchPendingEvents();
+    } catch (error) {
+      toast.error('Failed to update setting');
+    }
+  };
+
+  const handleViewCustomer = async (userId) => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await axios.get(`${API}/admin/customer/${userId}/details`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setSelectedCustomer(response.data);
+      setShowCustomerDialog(true);
+    } catch (error) {
+      toast.error('Failed to load customer details');
+    }
+  };
+
+  const handleViewBusiness = async (businessId) => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await axios.get(`${API}/admin/business/${businessId}/details`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setSelectedBusiness(response.data);
+      setShowBusinessDialog(true);
+    } catch (error) {
+      toast.error('Failed to load business details');
+    }
+  };
+
+  const pendingCustomers = customers.filter(c => c.approval_status === 'pending');
+  const pendingBusinesses = businesses.filter(b => b.approval_status === 'pending');
+  const approvedRejectedBusinesses = businesses.filter(b => b.approval_status !== 'pending');
+
+  return (
+    <div className="min-h-screen bg-cream pt-6 pb-12" data-testid="admin-dashboard">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h1 className="font-playfair font-bold text-4xl text-primary mb-8">Admin Console</h1>
+
+        <div className="grid md:grid-cols-4 gap-6 mb-8">
+          <Card className="p-6">
+            <p className="font-outfit text-sm text-gray-600 mb-1">Total Customers</p>
+            <p className="font-playfair text-3xl font-bold text-primary">{customers.length}</p>
+          </Card>
+          <Card className="p-6">
+            <p className="font-outfit text-sm text-gray-600 mb-1">Pending Customers</p>
+            <p className="font-playfair text-3xl font-bold text-amber-600">{pendingCustomers.length}</p>
+          </Card>
+          <Card className="p-6">
+            <p className="font-outfit text-sm text-gray-600 mb-1">Total Businesses</p>
+            <p className="font-playfair text-3xl font-bold text-primary">{businesses.length}</p>
+          </Card>
+          <Card className="p-6">
+            <p className="font-outfit text-sm text-gray-600 mb-1">Pending Businesses</p>
+            <p className="font-playfair text-3xl font-bold text-amber-600">{pendingBusinesses.length}</p>
+          </Card>
+        </div>
+
+        <Tabs defaultValue="customers">
+          <TabsList className="mb-6">
+            <TabsTrigger value="customers">Customers ({customers.length})</TabsTrigger>
+            <TabsTrigger value="businesses">Businesses ({approvedRejectedBusinesses.length})</TabsTrigger>
+            <TabsTrigger value="pending-businesses">Pending Businesses ({pendingBusinesses.length})</TabsTrigger>
+            <TabsTrigger value="events">Pending Events ({pendingEvents.length})</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="customers">
+            <div className="space-y-4">
+              {customers.map((customer) => (
+                <Card key={customer.user_id} className="p-6" data-testid={`customer-${customer.user_id}`}>
+                  <div className="flex justify-between items-start">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-3 mb-2">
+                        <Users className="w-5 h-5 text-primary" />
+                        <h3 className="font-playfair font-bold text-xl text-primary">{customer.full_name}</h3>
+                        <Badge className={
+                          customer.approval_status === 'approved' ? 'bg-green-100 text-green-800' :
+                          customer.approval_status === 'rejected' ? 'bg-red-100 text-red-800' :
+                          'bg-yellow-100 text-yellow-800'
+                        }>
+                          {customer.approval_status}
+                        </Badge>
+                      </div>
+                      <div className="space-y-1 text-sm font-outfit text-gray-600">
+                        <p><strong>ID:</strong> {customer.user_id}</p>
+                        <p><strong>Email:</strong> {customer.email}</p>
+                        <p><strong>Phone:</strong> {customer.phone_number}</p>
+                        <p><strong>Registered:</strong> {new Date(customer.created_at).toLocaleString()}</p>
+                        {customer.approved_by && (
+                          <p className="text-green-700">
+                            <strong>Approved by:</strong> {customer.approved_by_type === 'admin' ? 'Admin' : `Business (${customer.approved_by})`}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                    <div className="flex gap-2">
+                      <Button
+                        onClick={() => handleViewCustomer(customer.user_id)}
+                        size="sm"
+                        variant="outline"
+                      >
+                        <Eye className="w-4 h-4 mr-2" />
+                        View
+                      </Button>
+                      {customer.approval_status === 'pending' && (
+                        <>
+                          <Button
+                            onClick={() => handleApproveCustomer(customer.user_id)}
+                            size="sm"
+                            className="bg-green-600 hover:bg-green-700"
+                            data-testid={`approve-customer-${customer.user_id}`}
+                          >
+                            <CheckCircle className="w-4 h-4 mr-2" />
+                            Approve
+                          </Button>
+                          <Button
+                          onClick={() => handleRejectCustomer(customer.user_id)}
+                          size="sm"
+                          variant="destructive"
+                          data-testid={`reject-customer-${customer.user_id}`}
+                        >
+                          <XCircle className="w-4 h-4 mr-2" />
+                          Reject
+                        </Button>
+                      </>
+                      )}
+                    </div>
+                  </div>
+                </Card>
+              ))}
+            </div>
+          </TabsContent>
+
+          <TabsContent value="businesses">
+            <div className="space-y-4">
+              {approvedRejectedBusinesses.length === 0 ? (
+                <Card className="p-12 text-center">
+                  <p className="font-outfit text-gray-600">No approved or rejected businesses</p>
+                </Card>
+              ) : (
+                approvedRejectedBusinesses.map((business) => (
+                  <Card key={business.business_id} className="p-6" data-testid={`business-${business.business_id}`}>
+                    <div className="flex justify-between items-start">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-3 mb-2">
+                          <Building className="w-5 h-5 text-amber-600" />
+                          <h3 className="font-playfair font-bold text-xl text-primary">{business.business_name}</h3>
+                          <Badge className={
+                            business.approval_status === 'approved' ? 'bg-green-100 text-green-800' :
+                            'bg-red-100 text-red-800'
+                          }>
+                            {business.approval_status}
+                          </Badge>
+                        </div>
+                        <div className="space-y-1 text-sm font-outfit text-gray-600">
+                          <p><strong>ID:</strong> {business.business_id}</p>
+                          <p><strong>Owner:</strong> {business.owner_name}</p>
+                          <p><strong>Email:</strong> {business.email}</p>
+                          <p><strong>Type:</strong> {business.business_type}</p>
+                          <p><strong>Registered:</strong> {new Date(business.created_at).toLocaleString()}</p>
+                          {business.approved_by && (
+                            <p className="text-green-700"><strong>Approved by Admin:</strong> {business.approved_by}</p>
+                          )}
+                        </div>
+                      </div>
+                      <div className="flex gap-2">
+                        <Button
+                          onClick={() => handleViewBusiness(business.business_id)}
+                          size="sm"
+                          variant="outline"
+                        >
+                          <Eye className="w-4 h-4 mr-2" />
+                          View
+                        </Button>
+                      </div>
+                    </div>
+                  </Card>
+                ))
+              )}
+            </div>
+          </TabsContent>
+
+          {/* Pending Businesses Tab */}
+          <TabsContent value="pending-businesses">
+            <div className="space-y-4">
+              {pendingBusinesses.length === 0 ? (
+                <Card className="p-12 text-center">
+                  <p className="font-outfit text-gray-600">No pending businesses</p>
+                </Card>
+              ) : (
+                pendingBusinesses.map((business) => (
+                <Card key={business.business_id} className="p-6" data-testid={`pending-business-${business.business_id}`}>
+                  <div className="flex justify-between items-start">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-3 mb-2">
+                        <Building className="w-5 h-5 text-amber-600" />
+                        <h3 className="font-playfair font-bold text-xl text-primary">{business.business_name}</h3>
+                        <Badge className="bg-yellow-100 text-yellow-800">
+                          Pending Approval
+                        </Badge>
+                      </div>
+                      <div className="space-y-1 text-sm font-outfit text-gray-600">
+                        <p><strong>ID:</strong> {business.business_id}</p>
+                        <p><strong>Owner:</strong> {business.owner_name}</p>
+                        <p><strong>Email:</strong> {business.email}</p>
+                        <p><strong>Type:</strong> {business.business_type}</p>
+                        <p><strong>Registered:</strong> {new Date(business.created_at).toLocaleString()}</p>
+                      </div>
+                    </div>
+                    <div className="flex gap-2">
+                      <Button
+                        onClick={() => handleViewBusiness(business.business_id)}
+                        size="sm"
+                        variant="outline"
+                      >
+                        <Eye className="w-4 h-4 mr-2" />
+                        View
+                      </Button>
+                      <Button
+                        onClick={() => handleApproveBusiness(business.business_id)}
+                        size="sm"
+                        className="bg-green-600 hover:bg-green-700"
+                        data-testid={`approve-business-${business.business_id}`}
+                      >
+                        <CheckCircle className="w-4 h-4 mr-2" />
+                        Approve
+                      </Button>
+                      <Button
+                        onClick={() => handleRejectBusiness(business.business_id)}
+                        size="sm"
+                        variant="destructive"
+                        data-testid={`reject-business-${business.business_id}`}
+                      >
+                        <XCircle className="w-4 h-4 mr-2" />
+                        Reject
+                      </Button>
+                    </div>
+                  </div>
+                </Card>
+              ))}
+            </div>
+          </TabsContent>
+
+          <TabsContent value="events">
+            <div className="space-y-4">
+              {pendingEvents.length === 0 ? (
+                <Card className="p-12 text-center">
+                  <p className="font-outfit text-gray-600">No pending events</p>
+                </Card>
+              ) : (
+                pendingEvents.map((event) => (
+                  <Card key={event.event_id} className="p-6">
+                    <div className="flex justify-between items-start">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-3 mb-2">
+                          <h3 className="font-playfair font-bold text-xl text-primary">{event.event_name}</h3>
+                          <Badge className="bg-yellow-100 text-yellow-800">Pending Approval</Badge>
+                        </div>
+                        <p className="font-outfit text-gray-600 mb-3">{event.event_description}</p>
+                        <div className="grid grid-cols-2 gap-4 text-sm font-outfit">
+                          <div>
+                            <p className="text-gray-600"><strong>Business:</strong> {event.business_name}</p>
+                            <p className="text-gray-600"><strong>Event ID:</strong> {event.event_id}</p>
+                            <p className="text-gray-600"><strong>Coupon Value:</strong> ${event.coupon_value}</p>
+                          </div>
+                          <div>
+                            <p className="text-gray-600"><strong>Start Date:</strong> {new Date(event.start_date).toLocaleDateString()}</p>
+                            <p className="text-gray-600"><strong>End Date:</strong> {new Date(event.end_date).toLocaleDateString()}</p>
+                            <p className="text-gray-600"><strong>Created:</strong> {new Date(event.created_at).toLocaleDateString()}</p>
+                          </div>
+                        </div>
+                        {event.prizes && event.prizes.length > 0 && (
+                          <div className="mt-3">
+                            <p className="font-semibold text-sm mb-1">Prizes:</p>
+                            {event.prizes.map((prize, idx) => (
+                              <p key={idx} className="text-sm text-gray-600">• {prize.prize_name}: ${prize.prize_amount}</p>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                      <div className="flex gap-2">
+                        <Button
+                          onClick={() => handleApproveEvent(event.event_id)}
+                          className="bg-green-600 hover:bg-green-700"
+                        >
+                          <CheckCircle className="w-4 h-4 mr-2" />
+                          Approve
+                        </Button>
+                        <Button
+                          onClick={() => handleRejectEvent(event.event_id)}
+                          variant="outline"
+                        >
+                          <XCircle className="w-4 h-4 mr-2" />
+                          Reject
+                        </Button>
+                      </div>
+                    </div>
+                  </Card>
+                ))
+              )}
+            </div>
+          </TabsContent>
+        </Tabs>
+
+        {/* Customer Details Dialog */}
+        <Dialog open={showCustomerDialog} onOpenChange={setShowCustomerDialog}>
+          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle className="font-playfair text-2xl">Customer Details</DialogTitle>
+            </DialogHeader>
+            {selectedCustomer && (
+              <div className="space-y-6 font-outfit">
+                {/* Customer Info */}
+                <div className="bg-gray-50 p-4 rounded-lg">
+                  <h3 className="font-playfair font-bold text-lg mb-3 text-primary">Customer Information</h3>
+                  <div className="grid md:grid-cols-2 gap-3 text-sm">
+                    <div>
+                      <p className="text-gray-600"><strong>Name:</strong> {selectedCustomer.customer?.full_name}</p>
+                      <p className="text-gray-600"><strong>Email:</strong> {selectedCustomer.customer?.email}</p>
+                      <p className="text-gray-600"><strong>Phone:</strong> {selectedCustomer.customer?.phone_number}</p>
+                    </div>
+                    <div>
+                      <p className="text-gray-600"><strong>User ID:</strong> {selectedCustomer.customer?.user_id}</p>
+                      <p className="text-gray-600"><strong>Status:</strong> 
+                        <Badge className="ml-2">{selectedCustomer.customer?.approval_status}</Badge>
+                      </p>
+                      <p className="text-gray-600"><strong>Registered:</strong> {new Date(selectedCustomer.customer?.created_at).toLocaleDateString()}</p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Joined Businesses */}
+                <div>
+                  <h3 className="font-playfair font-bold text-lg mb-3 text-primary flex items-center gap-2">
+                    <Building className="w-5 h-5" />
+                    Joined Businesses ({selectedCustomer.businesses?.length || 0})
+                  </h3>
+                  {selectedCustomer.businesses && selectedCustomer.businesses.length > 0 ? (
+                    <div className="space-y-2">
+                      {selectedCustomer.businesses.map((business) => (
+                        <Card key={business.business_id} className="p-4">
+                          <div className="flex justify-between items-start">
+                            <div>
+                              <p className="font-semibold text-primary">{business.business_name}</p>
+                              <p className="text-sm text-gray-600">{business.business_type}</p>
+                            </div>
+                            <Badge className="bg-green-100 text-green-800">Active</Badge>
+                          </div>
+                        </Card>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-gray-500 text-sm">No businesses joined yet</p>
+                  )}
+                </div>
+
+                {/* Joined Events */}
+                <div>
+                  <h3 className="font-playfair font-bold text-lg mb-3 text-primary flex items-center gap-2">
+                    <Calendar className="w-5 h-5" />
+                    Joined Events ({selectedCustomer.events?.length || 0})
+                  </h3>
+                  {selectedCustomer.events && selectedCustomer.events.length > 0 ? (
+                    <div className="space-y-2">
+                      {selectedCustomer.events.map((event) => (
+                        <Card key={event.event_id} className="p-4">
+                          <div className="flex justify-between items-start">
+                            <div className="flex-1">
+                              <p className="font-semibold text-primary">{event.event_name}</p>
+                              <p className="text-sm text-gray-600 mb-1">{event.event_description}</p>
+                              <p className="text-xs text-gray-500">
+                                {new Date(event.start_date).toLocaleDateString()} - {new Date(event.end_date).toLocaleDateString()}
+                              </p>
+                            </div>
+                            <Badge className={
+                              event.status === 'active' ? 'bg-green-100 text-green-800' :
+                              event.status === 'completed' ? 'bg-gray-100 text-gray-800' :
+                              'bg-blue-100 text-blue-800'
+                            }>
+                              {event.status}
+                            </Badge>
+                          </div>
+                        </Card>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-gray-500 text-sm">No events joined yet</p>
+                  )}
+                </div>
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
+
+        {/* Business Details Dialog */}
+        <Dialog open={showBusinessDialog} onOpenChange={setShowBusinessDialog}>
+          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle className="font-playfair text-2xl">Business Details</DialogTitle>
+            </DialogHeader>
+            {selectedBusiness && (
+              <div className="space-y-6 font-outfit">
+                {/* Business Info */}
+                <div className="bg-gray-50 p-4 rounded-lg">
+                  <h3 className="font-playfair font-bold text-lg mb-3 text-primary">Business Information</h3>
+                  <div className="grid md:grid-cols-2 gap-3 text-sm">
+                    <div>
+                      <p className="text-gray-600"><strong>Business Name:</strong> {selectedBusiness.business?.business_name}</p>
+                      <p className="text-gray-600"><strong>Owner:</strong> {selectedBusiness.business?.owner_name}</p>
+                      <p className="text-gray-600"><strong>Email:</strong> {selectedBusiness.business?.email}</p>
+                      <p className="text-gray-600"><strong>Type:</strong> {selectedBusiness.business?.business_type}</p>
+                    </div>
+                    <div>
+                      <p className="text-gray-600"><strong>Business ID:</strong> {selectedBusiness.business?.business_id}</p>
+                      <p className="text-gray-600"><strong>Status:</strong> 
+                        <Badge className="ml-2">{selectedBusiness.business?.approval_status}</Badge>
+                      </p>
+                      <p className="text-gray-600"><strong>Subscribers:</strong> {selectedBusiness.subscriber_count}</p>
+                      <p className="text-gray-600"><strong>Registered:</strong> {new Date(selectedBusiness.business?.created_at).toLocaleDateString()}</p>
+                    </div>
+                  </div>
+                  <div className="mt-3 flex items-center gap-2">
+                    <Label htmlFor="event-approval-toggle" className="text-sm">Event Approval Required:</Label>
+                    <Switch 
+                      id="event-approval-toggle"
+                      checked={selectedBusiness.business?.event_approval_required || false}
+                      onCheckedChange={(checked) => {
+                        handleToggleBusinessEventApproval(selectedBusiness.business?.business_id, checked);
+                        setShowBusinessDialog(false);
+                      }}
+                    />
+                  </div>
+                </div>
+
+                {/* Created Events */}
+                <div>
+                  <h3 className="font-playfair font-bold text-lg mb-3 text-primary flex items-center gap-2">
+                    <Award className="w-5 h-5" />
+                    Created Events ({selectedBusiness.events?.length || 0})
+                  </h3>
+                  {selectedBusiness.events && selectedBusiness.events.length > 0 ? (
+                    <div className="space-y-2">
+                      {selectedBusiness.events.map((event) => (
+                        <Card key={event.event_id} className="p-4">
+                          <div className="flex justify-between items-start">
+                            <div className="flex-1">
+                              <p className="font-semibold text-primary">{event.event_name}</p>
+                              <p className="text-sm text-gray-600 mb-1">{event.event_description}</p>
+                              <div className="flex gap-4 text-xs text-gray-500 mt-2">
+                                <p><strong>Coupon:</strong> ${event.coupon_value}</p>
+                                <p><strong>Period:</strong> {new Date(event.start_date).toLocaleDateString()} - {new Date(event.end_date).toLocaleDateString()}</p>
+                              </div>
+                            </div>
+                            <div className="flex flex-col gap-2 items-end">
+                              <Badge className={
+                                event.status === 'active' ? 'bg-green-100 text-green-800' :
+                                event.status === 'completed' ? 'bg-gray-100 text-gray-800' :
+                                'bg-blue-100 text-blue-800'
+                              }>
+                                {event.status}
+                              </Badge>
+                              <Badge className={
+                                event.approval_status === 'approved' ? 'bg-green-100 text-green-800' :
+                                event.approval_status === 'rejected' ? 'bg-red-100 text-red-800' :
+                                'bg-yellow-100 text-yellow-800'
+                              }>
+                                {event.approval_status}
+                              </Badge>
+                            </div>
+                          </div>
+                        </Card>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-gray-500 text-sm">No events created yet</p>
+                  )}
+                </div>
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
+      </div>
+    </div>
+  );
+}

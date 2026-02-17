@@ -1,0 +1,26 @@
+.App {
+  min-height: 100vh;
+}
+
+.ticket-perforation {
+  background-image: linear-gradient(to right, transparent 50%, #FFB703 50%);
+  background-size: 10px 2px;
+  background-repeat: repeat-x;
+}
+
+button {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+button:hover {
+  transform: translateY(-2px);
+}
+
+.card-hover {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card-hover:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 40px rgba(157, 2, 8, 0.15);
+}

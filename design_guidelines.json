@@ -1,0 +1,163 @@
+{
+  "identity": {
+    "name": "E1",
+    "role": "The Anti-AI Designer",
+    "mission": "Create a 'Gilded Vault' aesthetic that merges high-trust SaaS utility with the excitement of a luxury raffle.",
+    "principles": [
+      "Fusion: Swiss Precision (Business) x Art Deco (Customer)",
+      "Emotion: Trust for verification, Euphoria for winning",
+      "Content: Every receipt is a ticket to a dream",
+      "Contrast: Matte paper textures vs. Metallic gold accents"
+    ]
+  },
+  "typography": {
+    "primary_font": "Outfit",
+    "secondary_font": "Playfair Display",
+    "accent_font": "Great Vibes",
+    "usage": {
+      "headings": "Playfair Display (Weights: 600/700) - Use for Event Titles, Prize Names, Winner Announcements. Tracking: tight.",
+      "body": "Outfit (Weights: 400/500) - Use for all UI elements, forms, tables, dashboard metrics. Tracking: normal.",
+      "script": "Great Vibes - Use SPARINGLY for 'Congratulations' or 'Good Luck' decorative text only."
+    },
+    "scale": {
+      "h1": "text-5xl md:text-7xl font-playfair tracking-tighter",
+      "h2": "text-3xl md:text-5xl font-playfair tracking-tight",
+      "h3": "text-2xl md:text-3xl font-playfair",
+      "body": "text-base md:text-lg font-outfit leading-relaxed",
+      "caption": "text-sm font-outfit tracking-wide uppercase text-muted-foreground"
+    }
+  },
+  "colors": {
+    "palette": {
+      "primary": {
+        "name": "Deep Emerald",
+        "hex": "#064E3B",
+        "tailwind": "bg-emerald-900",
+        "usage": "Primary buttons, active states, brand anchor"
+      },
+      "secondary": {
+        "name": "Metallic Gold",
+        "hex": "#D97706",
+        "tailwind": "bg-amber-600",
+        "usage": "Winning states, ticket borders, call-to-actions"
+      },
+      "background": {
+        "name": "Cream Paper",
+        "hex": "#FFFDF7",
+        "tailwind": "bg-[#FFFDF7]",
+        "usage": "Main application background (Light Mode)"
+      },
+      "surface": {
+        "name": "Bone White",
+        "hex": "#FFFFFF",
+        "tailwind": "bg-white",
+        "usage": "Cards, input fields, modal backgrounds"
+      },
+      "text": {
+        "primary": "#1F2937",
+        "secondary": "#4B5563",
+        "accent": "#92400E"
+      }
+    },
+    "gradients": {
+      "gold_shimmer": "bg-gradient-to-r from-amber-200 via-yellow-400 to-amber-500",
+      "emerald_vault": "bg-gradient-to-br from-emerald-900 to-slate-900"
+    }
+  },
+  "visual_enhancers": {
+    "textures": [
+      "Noise overlay (opacity 0.03) on all solid backgrounds to prevent 'digital flatness'",
+      "Subtle paper grain on the Cream background"
+    ],
+    "shadows": {
+      "card": "shadow-[0_2px_8px_rgba(6,78,59,0.08)]",
+      "floating": "shadow-[0_12px_32px_rgba(217,119,6,0.15)]"
+    },
+    "borders": {
+      "default": "border border-stone-200",
+      "active": "border border-amber-500/50",
+      "ticket": "border-2 border-dashed border-amber-300"
+    }
+  },
+  "layout_strategy": {
+    "customer_view": {
+      "type": "Mode A: The Tetris Grid",
+      "description": "Asymmetric bento grid for events. Hero event takes 2x2, smaller promos take 1x1.",
+      "spacing": "Gap-6 to Gap-8. Generous padding (p-6) inside cards."
+    },
+    "business_view": {
+      "type": "Mode B: High Density Grid",
+      "description": "Dense data tables for verification queues. 4-column grid for metrics.",
+      "spacing": "Gap-4. Compact padding (p-3) inside cards."
+    }
+  },
+  "components": {
+    "buttons": {
+      "primary": "rounded-full px-8 py-6 font-outfit font-semibold tracking-wide shadow-lg hover:shadow-xl transition-all active:scale-95",
+      "secondary": "rounded-full border-2 border-emerald-900/10 hover:bg-emerald-50 text-emerald-900"
+    },
+    "cards": {
+      "event_card": "bg-white rounded-xl overflow-hidden border border-stone-100 hover:border-amber-200 transition-colors group relative",
+      "ticket_stub": "bg-white relative mx-auto max-w-md overflow-hidden rounded-lg shadow-lg ticket-perforation"
+    },
+    "inputs": {
+      "style": "bg-stone-50 border-stone-200 focus:border-emerald-500 focus:ring-emerald-500/20 rounded-lg h-12"
+    }
+  },
+  "images": {
+    "hero_section": {
+      "url": "https://images.unsplash.com/photo-1758520388099-454c8bb117a6?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3MjQyMTd8MHwxfHNlYXJjaHwxfHxoYXBweSUyMHNob3BwZXIlMjBob2xkaW5nJTIwYmFnc3xlbnwwfHx8fDE3Njk0NzMyMjl8MA&ixlib=rb-4.1.0&q=85",
+      "alt": "Happy shoppers with bags",
+      "usage": "Landing page hero background or main visual"
+    },
+    "celebration": {
+      "url": "https://images.pexels.com/photos/3401907/pexels-photo-3401907.jpeg",
+      "alt": "Gold confetti celebration",
+      "usage": "Winner announcement modal background or overlay"
+    },
+    "receipt_upload": {
+      "url": "https://images.unsplash.com/photo-1619320669563-92aeccfc4d95?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Njd8MHwxfHNlYXJjaHwxfHxoYW5kJTIwaG9sZGluZyUyMHJlY2VpcHR8ZW58MHx8fHwxNzY5NDczMjMzfDA&ixlib=rb-4.1.0&q=85",
+      "alt": "Hand holding receipt",
+      "usage": "Visual cue for the upload/scan section"
+    },
+    "prizes": {
+      "url": "https://images.unsplash.com/photo-1759563876829-47c081a2afd9?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODh8MHwxfHNlYXJjaHwxfHxsdXh1cnklMjBnaWZ0JTIwYm94fGVufDB8fHx8MTc2OTQ3MzIzNHww&ixlib=rb-4.1.0&q=85",
+      "alt": "Luxury gift box",
+      "usage": "Placeholder for prize tier images"
+    }
+  },
+  "motion": {
+    "page_transition": "initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} transition={{ duration: 0.4, ease: 'easeOut' }}",
+    "hover_lift": "whileHover={{ y: -4 }} transition={{ type: 'spring', stiffness: 300 }}",
+    "ticket_rip": "animate={{ rotate: -5, x: 10, opacity: 0 }} transition={{ duration: 0.5 }}"
+  },
+  "instructions_to_main_agent": [
+    "1. USE THE PROVIDED FILE PATHS: The tailwind config is at /app/frontend/tailwind.config.js. Do not create a new one.",
+    "2. TICKET STYLING: Use the .ticket-perforation class from App.css for the coupon UI.",
+    "3. SHADCN CUSTOMIZATION: Override default Shadcn radius to '0.75rem' (rounded-xl) for a softer, friendlier feel.",
+    "4. NO TEMPLATE LOOK: Avoid standard 'dashboard' layouts. Use the 'Tetris Grid' for the customer home page.",
+    "5. DATA-TESTID: Every button and input MUST have a data-testid attribute (e.g., data-testid='submit-receipt-btn').",
+    "6. IMAGES: Use the specific URLs provided in the 'images' section. Do not use placeholders.",
+    "7. THEME: Enforce the 'Cream Paper' background (#FFFDF7) globally. Do not use pure white #FFFFFF for the page background."
+  ],
+  "UNIVERSAL_GUIDELINES_FOR_MAIN_AGENT": [
+    "Dark colors look good when used independently without gradients. DO NOT use dark colors as gradients",
+    "Don't make generic centered layouts, simplistic gradients, and uniform styling.",
+    "Create depth through layered design elements with z-index hierarchy",
+    "Use glass-morphism effects with backdrop filters (12-24px blur)",
+    "You MUST NOT apply universal transition. Eg: transition: all. This results in breaking transforms. Always add transitions for specific interactive elements like button, input excluding transforms",
+    "You MUST NOT center align the app container, ie do not add .App { text-align: center; } in the css file. This disrupts the human natural reading flow of text",
+    "Always use modern button styles like pill-shaped, or sharp button with interaction animations & color relevant to the app style",
+    "NEVER: use AI assistant Emoji characters like 🤖🧠💭💡🔮🎯📚🎭🎬🎪🎉🎊🎁🎀🎂🍰🎈🎨🎰💰💵💳🏦💎🪙💸🤑📊📈📉💹🔢🏆🥇 etc for icons.",
+    "Every interaction needs micro-animations - hover states, transitions, parallax effects, and entrance animations. Static = dead.",
+    "Use 2-3x more spacing than feels comfortable. Cramped designs look cheap.",
+    "Subtle grain textures, noise overlays, custom cursors, selection states, and loading animations: separates good from extraordinary.",
+    "Main agent relies on these image URLs. Missing categories (especially sponsor logos) = main agent will use placeholder text which is FORBIDDEN",
+    "Prioritize using pre-existing components from src/components/ui when applicable",
+    "Create new components that match the style and conventions of existing components when needed",
+    "Examine existing components to understand the project's component patterns before creating new ones",
+    "Components MUST use named exports (export const ComponentName = ...)",
+    "Pages MUST use default exports (export default function PageName() {...})",
+    "Use sonner for toasts. Sonner component are located in /app/src/components/ui/sonner.tsx"
+  ]
+}

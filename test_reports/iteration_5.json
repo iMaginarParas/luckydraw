@@ -1,0 +1,69 @@
+{
+  "summary": "Tested Joined Businesses feature - Customer Dashboard. Backend APIs working correctly (8/8 tests passed). Frontend UI working with minor bug fix applied. Feature allows customers to view business details and active events, join events from dialog.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {
+        "flow": "Join Event",
+        "issue": "FIXED - Frontend was calling wrong endpoint URL (/events/${eventId}/join instead of /events/join?event_id=xxx)",
+        "affected_selectors": ["handleJoinEvent function"]
+      },
+      {
+        "flow": "Event membership status",
+        "issue": "FIXED - Frontend checked for 'joined' status but backend returns 'approved' for approved event memberships",
+        "affected_selectors": ["membership_status check in event card"]
+      }
+    ],
+    "design_issues": []
+  },
+  "passed_tests": [
+    "Backend - GET /api/events/active returns active events (public)",
+    "Backend - GET /api/events/active supports business_id filter",
+    "Backend - GET /api/events/active includes membership_status for authenticated customers",
+    "Backend - GET /api/customers/my-businesses requires authentication",
+    "Backend - GET /api/customers/my-businesses returns list with membership_status",
+    "Backend - POST /api/events/join requires authentication",
+    "Backend - POST /api/events/join validates event_id",
+    "Backend - End-to-end flow: join business, view businesses, get events",
+    "Frontend - Joined Businesses page loads successfully",
+    "Frontend - View Details button appears on approved business memberships",
+    "Frontend - Dialog opens with business information",
+    "Frontend - Dialog shows business type, owner, phone",
+    "Frontend - Dialog shows Active Events section",
+    "Frontend - Event card shows name, description, dates, coupon value, status",
+    "Frontend - Join Event button works (sends request, shows toast)",
+    "Frontend - Status updates to 'Join Request Pending' after joining",
+    "Frontend - Close button works correctly"
+  ],
+  "failed_tests": [],
+  "test_report_links": [
+    "/app/backend/tests/test_joined_businesses.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "The join_business endpoint always sets status to 'pending' even when customer_approval_required=false. Consider auto-approving for businesses that don't require customer approval.",
+    "Code uses appropriate async/await patterns for MongoDB operations",
+    "Frontend properly handles three membership states (not_joined, pending, approved)"
+  ],
+  "updated_files": [
+    "/app/frontend/src/pages/JoinedBusinesses.js - Fixed API endpoint URL and membership status check"
+  ],
+  "success_rate": {
+    "backend": "100% (8/8 tests passed)",
+    "frontend": "100% (all UI tests passed after fixes)"
+  },
+  "test_credentials": {
+    "customer": "test_jb_1771352193@test.com / TestPass123!",
+    "business": "newbiz@example.com / TestPass123!",
+    "admin": "admin@dogtydraw.com / ThisIsAC0mplex&SecureP@sswordF0rDogtyDraw!"
+  },
+  "seed_data_creation": "Created test customer, joined business BIZ-97247D21, created test event EVT-556478D8",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Joined Businesses feature fully tested. Customer can view approved business memberships, click View Details to see business info and active events, join events from dialog. Two bugs were fixed: 1) API endpoint URL for joining events, 2) membership_status check ('approved' instead of 'joined'). All backend APIs working correctly. Test customer CUST-934EA0D8 has approved membership to BIZ-97247D21 with pending event membership to EVT-556478D8."
+}
